@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Add Student</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="main-container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>SMS</h2>
+
+        <a href="/dashboard">Dashboard</a>
+        <a href="/students" class="active">Students</a>
+        <a href="/courses">Courses</a>
+        <a href="/attendance">Attendance</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content">
+
+        <!-- Topbar -->
+        <div class="topbar">
+            <h3>Add Student</h3>
+        </div>
+
+        <!-- Form Box -->
+        <div class="form-box">
+
+            <form action="/add_student" method="POST">
+
+                <label>Name:</label>
+                <input type="text" name="name" required>
+
+                <label>Class:</label>
+                <select name="student_class" id="classDropdown" required>
+                      <option value="">Select Class</option>
+                      <option value="8th">8th</option>
+                      <option value="9th">9th</option>
+                      <option value="10th">10th</option>
+                      <option value="11th">11th</option>
+                      <option value="12th">12th</option>
+                      <option value="First Year">First Year</option>
+                      <option value="Second Year">Second Year</option>
+                    <option value="Third Year">Third Year</option>
+                </select>
+                <label>Email:</label>
+                <input type="email" name="email" required>
+
+                <label>Phone:</label>
+                <input type="text" name="phone" required>
+
+                <!-- Course Dropdown -->
+                <label>Select Course:</label>
+                <select name="course_id" id="courseDropdown">
+                     <option value="">-- Select Course --</option>
+                </select>>
+
+                <br>
+
+                <button type="submit" class="btn">Add Student</button>
+
+            </form>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

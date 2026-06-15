@@ -1,0 +1,591 @@
+app.py file:
+
+from flask import Flask, render_template, request, redirect
+from database import get_connection
+from flask import send_file
+import pandas as pd
+from flask import session
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.secret_key = "your_secret_key"
+
+@app.route("/")
+def home():
+    return "Student Management System Running"
+
+
+# Registeration #
+@app.route('/register', methods=['GET','POST'])
+def register():
+
+    if request.method == 'POST':
+
+        username = request.form['name']
+        email = request.form['email']
+        password = request.form['password'].strip()
+        hashed_password = generate_password_hash(password).strip()
+
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("INSERT INTO users (username, email, password) VALUES (%s, %s, %s)", (username, email, hashed_password))
+
+        conn.commit()
+
+        cursor.close()
+        conn.close()
+
+        return "User Registered Successfully"
+
+    return render_template("register.html")
+
+
+# Login #
+@app.route('/login', methods=['GET','POST'])
+def login():
+
+    if request.method == 'POST':
+
+        email = request.form['email'].strip()
+        password = request.form['password'].strip()
+
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        query = "SELECT * FROM users WHERE email=%s"
+        cursor.execute(query,(email,))
+
+        user = cursor.fetchone()
+
+        cursor.close()
+        conn.close()
+
+        if user and check_password_hash(user['password'], password):
+            session['user_id'] = user['id']
+            return redirect('/dashboard')
+        else:
+            return "Invalid Email or Password"
+
+    return render_template("login.html")
+
+@app.route('/forgot_password')
+def forgot_password():
+    return render_template('forgot_password.html')
+
+
+@app.route('/reset_password', methods=['POST'])
+def reset_password():
+    email = request.form['email']
+
+    return "Reset link sent (Demo only)"
+
+
+# Dashboard Route
+@app.route('/dashboard')
+def dashboard():
+    if 'user_id' not in session:
+        return redirect('/login')
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    # ✅ Recent Students
+    cursor.execute("""
+    SELECT 
+        students.id, 
+        students.name, 
+        students.student_class,
+        students.email, 
+        courses.course_name
+    FROM students
+    LEFT JOIN courses ON students.course_id = courses.id
+    ORDER BY students.id DESC
+    LIMIT 5
+    """)
+    recent_students = cursor.fetchall()
+
+    # ✅ Total Students
+    cursor.execute("SELECT COUNT(*) AS total FROM students")
+    total_students = cursor.fetchone()['total']
+
+    # ✅ Total Courses
+    cursor.execute("SELECT COUNT(*) AS total FROM courses")
+    total_courses = cursor.fetchone()['total']
+
+    # ✅ Total Classes (unique)
+    cursor.execute("SELECT COUNT(DISTINCT student_class) AS total FROM students")
+    total_classes = cursor.fetchone()['total']
+
+    # ✅ Attendance %
+    cursor.execute("""
+    SELECT 
+        SUM(CASE WHEN status='Present' THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS percentage
+    FROM attendance
+    """)
+    attendance = cursor.fetchone()['percentage']
+
+    # Handle None
+    if attendance is None:
+        attendance = 0
+
+    # ✅ Students per Class (Chart Data)
+    cursor.execute("""
+    SELECT student_class, COUNT(*) 
+    FROM students 
+    GROUP BY student_class
+    """)
+    class_data = cursor.fetchall()
+
+    # ✅ Attendance Pie Chart Data (NEW - SAFE ADD)
+    cursor.execute("""
+    SELECT status, COUNT(*) as count
+    FROM attendance
+    GROUP BY status
+    """)
+    attendance_data = cursor.fetchall()
+
+    present = 0
+    absent = 0
+
+    for row in attendance_data:
+       if row['status'] == 'Present':
+         present = row['count']
+       elif row['status'] == 'Absent':
+        absent = row['count']
+    
+
+    # ✅ Fixed class order
+    class_order = [
+    '8th', '9th', '10th', '11th', '12th',
+    'First Year', 'Second Year', 'Third Year'
+]
+
+    # ✅ Convert DB result to dictionary
+    data_dict = {}
+    for row in class_data:
+      class_name = row['student_class']
+      count = list(row.values())[1]
+      data_dict[class_name] = count
+
+   # ✅ Build ordered lists
+    labels = []
+    values = []
+
+    for cls in class_order:
+      labels.append(cls)
+      values.append(data_dict.get(cls, 0))
+
+
+
+    cursor.close()
+    conn.close()
+
+    return render_template(
+    'dashboard.html',
+    recent_students=recent_students,
+    total_students=total_students,
+    total_courses=total_courses,
+    total_classes=total_classes,
+    attendance=round(attendance, 2),
+    labels=labels,
+    values=values,
+    present=present,   # ✅ NEW
+    absent=absent      # ✅ NEW
+)
+  
+# Logout Route
+@app.route('/logout')
+def logout():
+    session.clear()
+    return redirect('/login')
+
+
+
+# ==============================
+# COURSES MANAGEMENT
+# ==============================
+
+@app.route('/courses')
+def courses():
+    if 'user_id' not in session:
+       return redirect('/login')
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    query = "SELECT * FROM courses"
+    cursor.execute(query)
+
+    courses = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return render_template("courses.html", courses=courses)
+
+
+@app.route('/add_course', methods=['POST'])
+def add_course():
+
+    course_name = request.form['course_name']
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    query = "INSERT INTO courses (course_name) VALUES (%s)"
+    cursor.execute(query, (course_name,))
+
+    conn.commit()
+
+    cursor.close()
+    conn.close()
+
+    return redirect('/courses')
+
+
+# ==============================
+# STUDENTS MANAGEMENT
+# ==============================
+
+@app.route('/students')
+def students():
+    if 'user_id' not in session:
+        return redirect('/login')
+
+    search = request.args.get('search')
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    if search:
+        query = """
+        SELECT students.*, courses.course_name
+        FROM students
+        LEFT JOIN courses ON students.course_id = courses.id
+        WHERE students.name LIKE %s
+        OR students.student_class LIKE %s
+        OR students.email LIKE %s
+        OR students.phone LIKE %s
+        """
+        value = "%" + search + "%"
+        cursor.execute(query, (value, value, value, value))
+    else:
+        query = """
+        SELECT students.*, courses.course_name
+        FROM students
+        LEFT JOIN courses ON students.course_id = courses.id
+        """
+        cursor.execute(query)
+
+    students = cursor.fetchall()
+    cursor.close()
+    conn.close()
+
+    return render_template("students.html", students=students)
+
+
+# ✅ Add Student page
+@app.route('/add_student_page')
+def add_student_page():
+    if 'user_id' not in session:
+        return redirect('/login')
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM courses")
+    courses = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return render_template('add_student.html', courses=courses)
+
+
+# ✅ Add Student
+@app.route('/add_student', methods=['POST'])
+def add_student():
+    if 'user_id' not in session:
+        return redirect('/login')
+
+    name = request.form['name']
+    student_class = request.form['student_class']
+    email = request.form['email']
+    phone = request.form['phone']
+    course_id = request.form['course_id']
+
+    if course_id == "":
+        course_id = None
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    query = """
+    INSERT INTO students (name, student_class, email, phone, course_id)
+    VALUES (%s,%s,%s,%s,%s)
+    """
+
+    cursor.execute(query, (name, student_class, email, phone, course_id))
+
+    conn.commit()
+
+    cursor.close()
+    conn.close()
+
+    return redirect('/students')
+
+
+
+# EDIT STUDENT 
+
+@app.route("/edit_student/<int:id>")
+def edit_student(id):
+    if 'user_id' not in session:
+        return redirect('/login')
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    # student fetch
+    query = "SELECT * FROM students WHERE id=%s"
+    cursor.execute(query, (id,))
+    student = cursor.fetchone()
+
+    # ✅ NEW: courses fetch
+    cursor.execute("SELECT * FROM courses")
+    courses = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return render_template("edit_student.html", student=student, courses=courses)
+
+
+@app.route("/update_student", methods=["POST"])
+def update_student():
+    if 'user_id' not in session:
+       return redirect('/login')
+
+    id = request.form["id"]
+    name = request.form["name"]
+    student_class = request.form["student_class"]
+    email = request.form["email"]
+    phone = request.form["phone"]
+    course_id = request.form["course_id"]
+
+    if course_id == "":
+        course_id = None
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    query = """
+    UPDATE students
+    SET name=%s, student_class=%s, email=%s, phone=%s, course_id=%s
+    WHERE id=%s
+    """
+
+    cursor.execute(query,(name, student_class, email, phone, course_id, id))
+    conn.commit()
+
+    cursor.close()
+    conn.close()
+
+    return redirect("/students")
+
+
+# DELETE
+@app.route('/delete_student/<int:id>')
+def delete_student(id):
+    if 'user_id' not in session:
+        return redirect('/login')
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    query = "DELETE FROM students WHERE id=%s"
+    cursor.execute(query, (id,))
+
+    conn.commit()
+
+    cursor.close()
+    conn.close()
+
+    return redirect('/students')
+
+# Attendance Route
+@app.route('/attendance')
+def attendance():
+    if 'user_id' not in session:
+        return redirect('/login')
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    #  Students fetch (same)
+    cursor.execute("SELECT * FROM students")
+    students = cursor.fetchall()
+
+    #  NEW: get date from URL
+    selected_date = request.args.get('date')
+
+    if selected_date:
+        #  filter by date
+        cursor.execute("""
+        SELECT attendance.id, students.name, attendance.date, attendance.status
+        FROM attendance
+        JOIN students ON attendance.student_id = students.id
+        WHERE attendance.date = %s
+        ORDER BY attendance.date DESC
+        """, (selected_date,))
+    else:
+        #  show all (same as before)
+        cursor.execute("""
+        SELECT attendance.id, students.name, attendance.date, attendance.status
+        FROM attendance
+        JOIN students ON attendance.student_id = students.id
+        ORDER BY attendance.date DESC
+        """)
+
+    attendance_data = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return render_template(
+        'attendance.html',
+        students=students,
+        attendance_data=attendance_data,
+        selected_date=selected_date   #  important
+    )
+
+    
+
+# mark_attendance Route
+@app.route('/mark_attendance', methods=['POST'])
+def mark_attendance():
+    if 'user_id' not in session:
+        return redirect('/login')
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    from datetime import date
+    today = date.today()
+    today_str = today.strftime('%Y-%m-%d')   #  FIX
+
+    form_data = request.form
+
+    for key in form_data:
+        if key.startswith("status_"):
+            student_id = key.split("_")[1]
+            status = form_data[key]
+
+            # check
+            cursor.execute(
+                "SELECT * FROM attendance WHERE student_id=%s AND date=%s",
+                (student_id, today_str)   #  FIX
+            )
+
+            existing = cursor.fetchone()
+
+            if existing:
+                # update
+                cursor.execute(
+                    "UPDATE attendance SET status=%s WHERE student_id=%s AND date=%s",
+                    (status, student_id, today_str)   #  FIX
+                )
+            else:
+                # insert
+                cursor.execute(
+                    "INSERT INTO attendance (student_id, date, status) VALUES (%s, %s, %s)",
+                    (student_id, today_str, status)   #  FIX
+                )
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+    return redirect('/attendance')
+
+
+
+# EXPORT ATTENDANCE TO EXCEL
+
+@app.route('/export_attendance')
+def export_attendance():
+    if 'user_id' not in session:
+        return redirect('/login')
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    # ✅ NEW: get date from URL
+    selected_date = request.args.get('date')
+
+    if selected_date:
+        # ✅ filter by date
+        query = """
+        SELECT 
+            students.id AS student_id,
+            students.name AS student_name,
+            attendance.date,
+            attendance.status
+        FROM attendance
+        LEFT JOIN students ON attendance.student_id = students.id
+        WHERE attendance.date = %s
+        ORDER BY attendance.date DESC
+        """
+        cursor.execute(query, (selected_date,))
+    else:
+        # ✅ show all
+        query = """
+        SELECT 
+            students.id AS student_id,
+            students.name AS student_name,
+            attendance.date,
+            attendance.status
+        FROM attendance
+        LEFT JOIN students ON attendance.student_id = students.id
+        ORDER BY attendance.date DESC
+        """
+        cursor.execute(query)
+
+    data = cursor.fetchall()
+    print("DATA:", data)
+
+    cursor.close()
+    conn.close()
+
+    df = pd.DataFrame(data)
+
+    file_path = "attendance.xlsx"
+
+    with pd.ExcelWriter(file_path, engine='openpyxl') as writer:
+        df.to_excel(writer, index=False, sheet_name='Attendance')
+
+        worksheet = writer.sheets['Attendance']
+
+        max_width = 30
+
+        for column in worksheet.columns:
+            max_length = 0
+            column_letter = column[0].column_letter
+
+            for cell in column:
+                if cell.value:
+                    max_length = max(max_length, len(str(cell.value)))
+
+            adjusted_width = min(max_length + 5, max_width)
+            worksheet.column_dimensions[column_letter].width = adjusted_width
+
+    return send_file(file_path, as_attachment=True)
+
+
+    
+
+    
+
+   
+    
+
+if __name__ == "__main__":
+    app.run(debug=True)

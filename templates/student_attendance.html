@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Attendance</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="main-container">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>SMS</h2>
+
+    <a href="/dashboard">Dashboard</a>
+    <a href="/students">Students</a>
+    <a href="/courses">Courses</a>
+    <a href="/attendance">Attendance</a>
+    <a href="/logout">Logout</a>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <h3>Student Attendance</h3>
+    </div>
+
+    <!-- STUDENT DETAILS -->
+    <div class="section">
+        <h3>Student Details</h3>
+
+        <div class="student-info">
+            <p><strong>Name:</strong> {{ student.name }}</p>
+            <p><strong>Class:</strong> {{ student.student_class }}</p>
+            <p><strong>Course:</strong> {{ student.course_name }}</p>
+        </div>
+    </div>
+
+    <!-- MONTH FILTER -->
+    <div class="section">
+        <form method="GET" class="form-inline">
+            
+            <label><strong>Select Month:</strong></label>
+
+            <div class="month-nav">
+
+               <a href="?month={{ prev_month }}" class="btn">←</a>
+
+               <input type="month" name="month" value="{{ selected_month }}">
+
+               <a href="?month={{ next_month }}" class="btn">→</a>
+
+               <button type="submit" class="btn">Filter</button>
+
+            </div>
+
+        </form>
+    </div>
+
+    <!-- ATTENDANCE SUMMARY -->
+    <div class="section">
+        <h3>Attendance Summary</h3>
+
+        <a href="/export_student_monthly/{{ request.view_args.id }}?month={{ selected_month }}" 
+           class="btn btn-success export-btn">
+           Export Monthly Excel
+        </a>
+
+        <div class="summary-info">
+            <p><strong>Total Days:</strong> {{ total_days }}</p>
+            <p><strong>Present:</strong> {{ present_count }}</p>
+            <p><strong>Absent:</strong> {{ absent_count }}</p>
+            <p><strong>Attendance %:</strong> {{ percentage }}%</p>
+        </div>
+    </div>
+
+    <!-- CALENDAR VIEW -->
+    <div class="section">
+        <h3>Attendance Calendar</h3>
+
+        <!-- WEEK HEADER -->
+        <div class="calendar-header">
+            <div>Sun</div>
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+        </div>
+
+        <div class="calendar">
+
+            <!-- EMPTY BOXES -->
+            {% for i in range(start_day) %}
+                <div class="day-box empty"></div>
+            {% endfor %}
+
+            {% for day in attendance %}
+            <div class="day-box {{ day.status }} {% if day.is_today %}today{% endif %}"
+                 title="{{ day.date }} - {{ day.status }}">
+
+                <div class="date">
+                    {{ day.date.split('-')[2] | int }}
+                </div>
+
+                <div class="status">
+                    {% if day.status == 'Present' %} P
+                    {% elif day.status == 'Absent' %} A
+                    {% elif day.status == 'Sunday' %} S
+                    {% elif 'Holiday' in day.status %} H
+                    {% elif day.status == 'Not_Marked' %} NM
+                    {% elif day.status == 'Future' %} F
+                    {% endif %}
+                </div> 
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <!-- 🔥 LEGEND -->
+        <div class="legend">
+            <div><span class="box Present"></span> Present</div>
+            <div><span class="box Absent"></span> Absent</div>
+            <div><span class="box Holiday"></span> Holiday</div>
+            <div><span class="box Sunday"></span> Sunday</div>
+            <div><span class="box Not_Marked"></span> Not Marked</div>
+            <div><span class="box Future"></span> Future</div>
+        </div>
+
+    </div>
+
+    <a href="/students" class="btn">← Back</a>
+
+</div>
+
+</div>
+
+</body>
+</html>

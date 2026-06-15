@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Student</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="main-container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>SMS</h2>
+
+        <a href="/dashboard">Dashboard</a>
+        <a href="/students" class="active">Students</a>
+        <a href="/courses">Courses</a>
+        <a href="/attendance">Attendance</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content">
+
+        <!-- Topbar -->
+        <div class="topbar">
+            <h3>Edit Student</h3>
+        </div>
+
+        <!-- Form Box -->
+        <div class="form-box">
+
+            <form method="POST" action="/update_student">
+
+                <input type="hidden" name="id" value="{{ student.id }}">
+
+                <label>Name:</label>
+                <input type="text" name="name" value="{{ student.name }}" required>
+
+                <label>Class:</label>
+                <select name="student_class" id="classDropdown" required>
+                      <option value="">Select Class</option>
+                      <option value="8th" {% if student.student_class == '8th' %}selected{% endif %}>8th</option>
+                      <option value="9th" {% if student.student_class == '9th' %}selected{% endif %}>9th</option>
+                      <option value="10th" {% if student.student_class == '10th' %}selected{% endif %}>10th</option>
+                      <option value="11th" {% if student.student_class == '11th' %}selected{% endif %}>11th</option>
+                      <option value="12th" {% if student.student_class == '12th' %}selected{% endif %}>12th</option>
+                      <option value="First Year" {% if student.student_class == 'First Year' %}selected{% endif %}>First Year</option>
+                      <option value="Second Year" {% if student.student_class == 'Second Year' %}selected{% endif %}>Second Year</option>
+                      <option value="Third Year" {% if student.student_class == 'Third Year' %}selected{% endif %}>Third Year</option>
+                </select>
+
+                <label>Email:</label>
+                <input type="email" name="email" value="{{ student.email }}" required>
+
+                <label>Phone:</label>
+                <input type="text" name="phone" value="{{ student.phone }}" required>
+
+                <!-- Course Dropdown -->
+                <label>Course:</label>
+                <select name="course_id" id="courseDropdown" data-selected="{{ student.course_id }}">
+                      <option value="">Select Course</option>
+                </select>
+
+                <br>
+
+                <button type="submit" class="btn">Update Student</button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

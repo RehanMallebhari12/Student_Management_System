@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<!-- ✅ Toggle Button -->
+<button id="menu-toggle">☰</button>
+
+<!-- ✅ Overlay (ADD HERE) -->
+<div id="overlay"></div>
+
+<div class="main-container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>🎓SMS </h2>
+
+         {% if session.username %}
+        <p class="user-info">
+            👤 {{ session.username }} 
+           <span class="role">({{ session.role }})</span>
+        </p>
+        {% endif %}
+
+        <a href="/dashboard" class="active">Dashboard</a>
+        <a href="/students">Students</a>
+        <a href="/courses">Courses</a>
+        <a href="/attendance">Attendance</a>
+        <a href="/logout">Logout</a>
+        
+    </div>
+
+    <!-- Content Area -->
+    <div class="content">
+
+        <!-- Topbar -->
+        <div class="topbar">
+            <h3>Dashboard</h3>
+        </div>
+
+        <!-- Main Content -->
+        <h1>Welcome 👋</h1>
+        <p>Welcome to Student Management System</p>
+
+        <!-- Dashboard Cards -->
+        <div class="dashboard-cards">
+
+            <div class="card students">
+                <h3>👨‍🎓 Total Students</h3>
+                <p>{{ total_students }}</p>
+            </div>
+
+            <div class="card classes">
+                <h3>🏫 Total Classes</h3>
+                <p>{{ total_classes }}</p>
+            </div>
+
+            <div class="card courses">
+                <h3>📚 Total Courses</h3>
+                <p>{{ total_courses }}</p>
+            </div>
+
+            <div class="card attendance">
+                <h3>📊 Attendance</h3>
+                <p>{{ attendance }}%</p>
+            </div>
+
+        </div>
+
+        
+        <!-- Dashbord chart section -->
+        <div class="chart-section">
+    <h3>Student Analytics</h3>
+
+    <!-- NEW WRAPPER -->
+    <div class="charts-row">
+
+        <!-- LEFT: Existing Bar Chart -->
+        <div class="chart-container">
+            <canvas id="studentsChart"></canvas>
+        </div>
+
+        <!-- RIGHT: New Pie Chart -->
+        <div class="chart-container">
+            <canvas id="attendancePieChart"></canvas>
+        </div>
+
+    </div>
+</div>
+
+        <!-- Recent Students -->
+        <div class="recent-students">
+            <h3>Recent Students</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Class</th>
+                        <th>Email</th>
+                        <th>Course</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% if recent_students %}
+                        {% for student in recent_students %}
+                        <tr>
+                            <td>{{ student['id'] }}</td>
+                            <td>{{ student['name'] }}</td>
+                            <td>{{ student['student_class'] }}</td>
+                            <td>{{ student['email'] }}</td>
+                            <td>{{ student['course_name'] or 'Not Assigned' }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5">No students found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="/static/script.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<script>
+    const labels = JSON.parse('{{ labels | tojson | safe }}');
+    const values = JSON.parse('{{ values | tojson | safe }}');
+
+    const ctx = document.getElementById('studentsChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Students per Class',
+                data: values,
+                backgroundColor: '#6366f1',
+                borderRadius: 6,
+                barThickness: 35
+            }]
+        },
+        options: {
+            responsive: true,
+
+            // ❌ Hover completely disabled (final fix)
+            interaction: {
+                mode: null
+            },
+
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#ffffff'
+                    }
+                },
+                tooltip: {
+                    enabled: false
+                }
+            },
+
+            scales: {
+                x: {
+                    ticks: {
+                        color: '#ffffff'
+                    },
+                    grid: {
+                        color: '#2c2c3a'
+                    }
+                },
+                y: {
+                    ticks: {
+                        color: '#ffffff'
+                    },
+                    grid: {
+                        color: '#2c2c3a'
+                    },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+
+<script>
+    const presentCount = JSON.parse('{{ present | tojson | safe }}');
+    const absentCount = JSON.parse('{{ absent | tojson | safe }}');
+
+    const pieCtx = document.getElementById('attendancePieChart').getContext('2d');
+
+    new Chart(pieCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Present', 'Absent'],
+            datasets: [{
+                data: [presentCount, absentCount],
+                backgroundColor: [
+                    '#22c55e',
+                    '#ef4444'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#ffffff'
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+   
+            
+</body>
+</html>

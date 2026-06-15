@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Students</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="main-container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>SMS</h2>
+
+        <a href="/dashboard">Dashboard</a>
+        <a href="/students" class="active">Students</a>
+        <a href="/courses">Courses</a>
+        <a href="/attendance">Attendance</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content">
+
+        <!-- Topbar -->
+        <div class="topbar">
+            <h3>Students</h3>
+        </div>
+
+        <!-- Add Button -->
+        <a href="/add_student_page" class="btn">Add Student</a>
+
+        <br><br>
+
+        <!-- Search Box -->
+        <form method="GET" action="/students" style="display: flex; gap: 10px; flex-wrap: wrap;">
+
+        <!-- Search -->
+        <input type="text" name="search" placeholder="Search student..." value="{{ search or '' }}">
+
+        <!-- Class Filter -->
+        <select name="class" id="classFilter">
+          <option value="">All Classes</option>
+
+          <option value="8th" {% if selected_class == "8th" %}selected{% endif %}>8th</option>
+          <option value="9th" {% if selected_class == "9th" %}selected{% endif %}>9th</option>
+          <option value="10th" {% if selected_class == "10th" %}selected{% endif %}>10th</option>
+          <option value="11th" {% if selected_class == "11th" %}selected{% endif %}>11th</option>
+          <option value="12th" {% if selected_class == "12th" %}selected{% endif %}>12th</option>
+          <option value="First Year" {% if selected_class == "First Year" %}selected{% endif %}>First Year</option>
+          <option value="Second Year" {% if selected_class == "Second Year" %}selected{% endif %}>Second Year</option>
+          <option value="Third Year" {% if selected_class == "Third Year" %}selected{% endif %}>Third Year</option>
+        </select>
+
+        <!-- Course Filter -->
+        <select name="course_id" id="courseFilter" 
+        data-selected="{{ selected_course }}" 
+        style="display: none;">
+          <option value="">Select Course</option>
+        </select>
+
+        <!-- ✅ RESET BUTTON ADDED -->
+        <a href="/students" class="btn btn-secondary">Reset</a>
+
+        </form>
+
+        <br><br>
+
+        <!-- Table -->
+        <table>
+
+        <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Class</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Course</th>
+        <th>Action</th>
+        </tr>
+
+        {% for student in students %}
+
+        <tr>
+        <td>{{ student.id }}</td>
+        <td>{{ student.name }}</td>
+        <td>{{ student.student_class }}</td>
+        <td>{{ student.email }}</td>
+        <td>{{ student.phone }}</td>
+        <td>
+            {% if student.course_name %}
+                {{ student.course_name }}
+            {% else %}
+                No Course
+            {% endif %}
+        </td>
+        <td>
+            <a href="/edit_student/{{ student.id }}" class="btn">Edit</a>
+            <a href="/delete_student/{{ student.id }}" 
+               class="btn btn-danger"
+               onclick="return confirm('Are you sure you want to delete this student?');">
+               Delete
+            </a>
+
+            <a href="/student_attendance/{{ student.id }}" class="btn btn-info">
+              View Attendance
+            </a>
+        </td>
+        </tr>
+
+        {% endfor %}
+
+        </table>
+
+        <!-- BACK BUTTON -->
+        <a href="/dashboard" class="link-btn">Back to Dashboard</a>
+
+    </div>
+
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

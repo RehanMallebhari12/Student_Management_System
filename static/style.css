@@ -1,0 +1,760 @@
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* BODY */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #1e1e2f;
+    color: #ffffff;
+}
+
+/* LAYOUT */
+.main-container {
+    display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    background-color: #111827;
+    padding: 20px;
+    position: fixed;
+    z-index: 1001; /* ✅ yahan add karo */
+}
+
+.sidebar h2 {
+    color: #22c55e;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* SIDEBAR LINKS */
+.sidebar a {
+    display: block;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+/* HOVER */
+.sidebar a:hover {
+    background-color: #374151;
+}
+
+/* ACTIVE */
+.sidebar a.active {
+    background-color: #2563eb;
+}
+
+/* CONTENT */
+.content {
+    margin-left: 240px;
+    padding: 20px;
+    width: 100%;
+    position: relative;  /* ✅ ADD */
+    z-index: 1;          /* ✅ ADD */
+}
+
+/* TOPBAR */
+.topbar {
+    background-color: #111827;
+    padding: 12px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.topbar h3 {
+    color: #ffffff;
+}
+
+/* HEADINGS */
+h1, h2 {
+    margin-bottom: 10px;
+}
+
+/* BUTTONS */
+.btn {
+    display: inline-block;
+    padding: 8px 12px;
+    background-color: #3b82f6;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-info {
+    background-color: #06b6d4;
+}
+
+.btn-info:hover {
+    background-color: #0891b2;
+}
+
+.btn:hover {
+    background-color: #2563eb;
+}
+
+
+.btn-danger {
+    background-color: #ef4444;
+}
+
+.btn-danger:hover {
+    background-color: #dc2626;
+}
+
+/* FORM BOX */
+.form-box {
+    background: #111827;
+    padding: 20px;
+    border-radius: 10px;
+    width: 400px;
+}
+
+/* FORM INPUTS */
+.form-box input,
+.form-box select {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #000000;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #ccc; /* outer border */
+}
+
+/* HEADER */
+table th {
+    background-color: #1f2937;
+    color: #ffffff;
+    padding: 12px;
+    border: 1px solid #ccc; /* column lines */
+    text-align: left;
+}
+
+/* DATA CELLS */
+table td {
+    padding: 12px;
+    border: 1px solid #ccc; /* column + row lines */
+}
+
+/* HOVER */
+table tr:hover td {
+    background-color: #e5e7eb;
+}
+
+/* SEARCH INPUT */
+input[type="text"] {
+    padding: 8px;
+    border-radius: 5px;
+    border: none;
+}
+
+/* ================= ATTENDANCE PAGE FIX ================= */
+
+/* SECTION SPACING */
+.section {
+    margin-bottom: 30px;
+}
+
+.section h3 {
+    margin-bottom: 10px;
+}
+
+/* INLINE FORM (FILTER) */
+.form-inline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.form-inline input {
+    padding: 8px;
+    border-radius: 5px;
+    border: none;
+}
+
+/* LINK AS BUTTON */
+.link-btn {
+    display: inline-block;
+    padding: 8px 14px;
+    background-color: #3b82f6;
+    color: white;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+.link-btn:hover {
+    background-color: #2563eb;
+}
+
+/* SUCCESS BUTTON (EXPORT) */
+.btn-success {
+    background-color: #22c55e;
+}
+
+.btn-success:hover {
+    background-color: #16a34a;
+}
+
+/* TABLE SPACING */
+table {
+    margin-bottom: 20px;
+}
+
+/* SELECT DROPDOWN FIX */
+select {
+    padding: 6px;
+    border-radius: 5px;
+}
+
+
+/* LOGIN CONTAINER CENTER */
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* CARD */
+.login-card {
+    width: 350px;
+    background: #1f2937;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+/* TITLE */
+.login-card h2 {
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    font-size: 13px;
+    color: #9ca3af;
+    margin-bottom: 15px;
+}
+
+/* TABS */
+.tabs {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.tabs button {
+    padding: 6px 12px;
+    border: none;
+    background: #374151;
+    color: white;
+    cursor: pointer;
+}
+
+.tabs button.active {
+    background: #3b82f6;
+}
+
+/* INPUT */
+.login-card input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 5px;
+    border: none;
+}
+
+/* LOGIN BUTTON */
+.login-btn {
+    width: 100%;
+    padding: 10px;
+    background: #22c55e;
+    border: none;
+    color: white;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+.login-btn:hover {
+    background: #16a34a;
+}
+
+/* FORGOT */
+.forgot {
+    display: block;
+    font-size: 12px;
+    margin-top: 10px;
+    color: #9ca3af;
+    text-decoration: none;
+}
+
+.forgot:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+
+/* ================= DASHBOARD CARDS ================= */
+
+.dashboard-cards {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+/* CARD BOX */
+.card {
+    flex: 1 1 22%;
+    background-color: #1f2937; /* match sidebar/topbar */
+    padding: 20px;
+    border-radius: 10px;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: 0.3s;
+}
+
+/* HOVER EFFECT */
+.card:hover {
+    transform: translateY(-5px);
+}
+
+/* TITLE */
+.card h3 {
+    font-size: 15px;
+    color: #9ca3af; /* subtle gray */
+    margin-bottom: 8px;
+}
+
+/* VALUE */
+.card p {
+    font-size: 26px;
+    font-weight: bold;
+}
+
+/* ================= DASHBOARD CARDS PREMIUM ================= */
+
+/* Enable color strip */
+.card {
+    position: relative;
+    overflow: hidden;
+}
+
+/* LEFT COLOR BAR */
+.card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 5px;
+    height: 100%;
+}
+
+/* CARD COLORS */
+.card.students::before {
+    background-color: #3b82f6; /* blue */
+}
+
+.card.classes::before {
+    background-color: #a855f7; /* purple */
+}
+
+.card.courses::before {
+    background-color: #22c55e; /* green */
+}
+
+.card.attendance::before {
+    background-color: #f59e0b; /* orange */
+}
+
+/* BETTER ALIGNMENT */
+.card h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* BIGGER VALUE */
+.card p {
+    margin-top: 10px;
+    font-size: 30px;
+}
+
+/* ================= CARD GRADIENT EFFECT ================= */
+
+.card.students {
+    background: linear-gradient(to right, rgba(59,130,246,0.15), #1f2937);
+}
+
+.card.classes {
+    background: linear-gradient(to right, rgba(168,85,247,0.15), #1f2937);
+}
+
+.card.courses {
+    background: linear-gradient(to right, rgba(34,197,94,0.15), #1f2937);
+}
+
+.card.attendance {
+    background: linear-gradient(to right, rgba(245,158,11,0.15), #1f2937);
+}
+
+
+/* ================= RECENT STUDENTS (DASHBOARD) ================= */
+
+.recent-students {
+    margin-top: 30px;
+    background: #111827;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+/* Title */
+.recent-students h3 {
+    margin-bottom: 15px;
+    color: #ffffff;
+}
+
+/* Table override (only inside this section) */
+.recent-students table {
+    background: transparent;   /* override white table */
+    color: #ffffff;
+    border: none;
+}
+
+/* Header */
+.recent-students th {
+    background: #1f2937;
+    border: none;
+    color: #9ca3af;
+}
+
+/* Cells */
+.recent-students td {
+    border: none;
+    border-bottom: 1px solid #374151;
+    color: #e5e7eb;
+}
+
+/* Hover */
+.recent-students tr:hover td {
+    background: #1f2937;
+}
+
+
+/* ================= RESPONSIVE SIDEBAR ================= */
+
+/* Toggle button (hidden on desktop) */
+#menu-toggle {
+    display: none;
+}
+
+/* Mobile view */
+@media (max-width: 768px) {
+
+    /* Sidebar hidden */
+    .sidebar {
+        left: -220px; /* same as your width */
+        transition: 0.3s;
+    }
+
+    /* Sidebar show */
+    .sidebar.active {
+        left: 0;
+    }
+
+    /* Content full width */
+    .content {
+        margin-left: 0;
+    }
+
+    /* Toggle button visible */
+    #menu-toggle {
+        display: block;
+        position: fixed;
+        top: 15px;
+        left: 15px;
+        background: #111827;
+        color: white;
+        border: none;
+        padding: 10px;
+        font-size: 18px;
+        cursor: pointer;
+        z-index: 1000;
+        border-radius: 5px;
+    }
+}
+
+/* Overlay */
+#overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7); /* strong dark */
+    display: none;
+    z-index: 1000; /* correct layer */
+}
+
+#overlay.active {
+    display: block;
+}
+
+/* Fix topbar overlap issue */
+@media (max-width: 768px) {
+
+    .topbar {
+        padding-left: 60px; /* space for ☰ button */
+    }
+
+}
+
+
+
+/* Disable scroll (FULL LOCK) */
+body.no-scroll {
+    overflow: hidden;
+}
+
+/* Important: content scroll bhi band karo */
+body.no-scroll .content {
+    overflow: hidden;
+    height: 100vh;
+}
+
+
+/* ================= CHART SECTION ================= */
+
+.chart-section {
+    margin-top: 25px;
+    background: #111827; /* match recent-students */
+    padding: 20px;
+    border-radius: 10px;
+}
+
+/* Title */
+.chart-section h3 {
+    margin-bottom: 15px;
+    color: #ffffff;
+}
+
+/* Chart box */
+.chart-container {
+    width: 100%;
+    height: 350px;
+    position: relative;
+}
+
+/* Canvas fix */
+.chart-container canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* ================= DASHBOARD DOUBLE CHART (SAFE ADD) ================= */
+
+.charts-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap; /* responsive */
+}
+
+/* reuse existing chart-container safely */
+.charts-row .chart-container {
+    flex: 1;
+    min-width: 300px;
+}
+
+
+/* Fix Pie Chart Size */
+.chart-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Only Pie Chart Control */
+#attendancePieChart {
+    max-width: 280px;
+    max-height: 280px;
+}
+
+
+/* ================= USER INFO (SIDEBAR) ================= */
+
+.user-info {
+    color: #e5e7eb; /* match sidebar text */
+    font-size: 13px;
+    text-align: center;
+    margin-bottom: 18px;
+    padding: 8px 10px;
+    background: #1f2937; /* same as cards/topbar */
+    border-radius: 8px;
+    line-height: 1.4;
+}
+
+.user-info .role {
+    color: #22c55e;   /* green highlight */
+    font-size: 12px;
+    font-weight: 500;
+}
+
+
+/* ================= CALENDAR VIEW ================= */
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.day-box {
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    min-height: 80px;
+    background-color: #1f2937;
+    transition: 0.2s;
+}
+
+.day-box:hover {
+    transform: scale(1.05);
+}
+
+/* DATE */
+.day-box .date {
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+/* STATUS */
+.day-box .status {
+    font-size: 13px;
+}
+
+/* COLORS */
+.Present {
+    background-color: #22c55e;
+    color: white;
+}
+
+.Absent {
+    background-color: #ef4444;
+    color: white;
+}
+
+.Sunday {
+    background-color: #3b82f6;
+    color: white;
+}
+
+.Holiday {
+    background-color: #facc15;
+    color: black;
+}
+
+.Not_Marked {
+    background-color: #14b8a6;
+    color: white;
+}
+
+.Future {
+    background-color: #374151;
+    color: #9ca3af;
+}
+
+/* WEEK HEADER */
+.calendar-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-top: 10px;
+    margin-bottom: 5px;
+    text-align: center;
+    font-weight: bold;
+    color: #9ca3af;
+}
+
+/* EMPTY BOX */
+.day-box.empty {
+    background: transparent;
+}
+
+/* ================= LEGEND ================= */
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 20px;
+    font-size: 13px;
+}
+
+.legend .box {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    margin-right: 5px;
+}
+
+/* TODAY HIGHLIGHT */
+.today {
+    border: 2px solid #ffffff;
+}
+
+/* MONTH NAVIGATION */
+.month-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Monthly EXPORT BUTTON SPACING  */
+
+.export-btn {
+    margin: 12px 0 15px 0;  /* top, right, bottom, left */
+}
+
+/* CLEAN SPACING FIX  */
+
+.student-info p,
+.summary-info p {
+    margin: 6px 0;
+    line-height: 1.6;
+}
+
+/* Slight separation from heading */
+.student-info,
+.summary-info {
+    margin-top: 8px;
+    background: #111827;
+    padding: 10px 15px;
+    border-radius: 8px;
+}
+
+

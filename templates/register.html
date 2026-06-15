@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="login-card">
+
+        <h2>🎓 Student Management System</h2>
+        <p class="subtitle">Create New Account</p>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button onclick="window.location.href='/login'">Login</button>
+            <button class="active">Register</button>
+        </div>
+
+        <form method="POST" action="/register">
+
+            <label>Name</label>
+            <input type="text" name="name" placeholder="Enter your name" required>
+
+            <label>Email</label>
+            <input type="email" name="email" placeholder="Enter email" required>
+
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter password" required>
+
+            <button type="submit" class="login-btn">Register</button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>
